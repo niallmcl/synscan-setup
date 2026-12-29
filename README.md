@@ -1,10 +1,12 @@
 # synscan-setup
 
-A static web page that provides the information needed during the initialization process of a Sky-Watcher SynScan V5 Hand Controller.
+A static web page that provides the information needed during the initialization process of a Sky-Watcher SynScan V5 Hand Controller, so that alignment can be completed. This information includes location, time zone, elevation, date, time, and daylight saving.
 
-To fill in your location automatically, the page needs your browser's permission to access it. You can also type your coordinates in manually.
+To fill in your location automatically, the page needs your browser's permission to access it. You can also enter your coordinates manually.
 
 All information entered into the page is handled and stored locally in your browser. The page does not send it to any external server.
+
+<img src="screenshot.jpg" alt="SynScan setup page in night red mode, showing the values to enter on the hand controller" width="300">
 
 ## How to use
 
