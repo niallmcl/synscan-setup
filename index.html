@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SynScan setup</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#dde4ea">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SynScan setup">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23200303'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23ff4030' stroke-width='2'/%3E%3Ccircle cx='22' cy='9' r='3' fill='%23ff4030'/%3E%3C/svg%3E">
+<style>
+:root {
+  --page: #dde4ea; --panel: #f3f6f8; --ink: #15222e; --soft: #465765;
+  --line: #aebbc6; --act: #8f170e; --on-act: #ffffff;
+  --lcd: #200303; --lit: #ff5140; --unlit: #ff51401f;
+  color-scheme: light;
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+}
+/* Night colours use the red channel only, to protect dark adaptation. */
+:root[data-mode="night"] {
+  --page: #000000; --panel: #000000; --ink: #ff0000; --soft: #f00000;
+  --line: #7a0000; --act: #ff0000; --on-act: #000000;
+  --lcd: #1a0000; --lit: #ff0000; --unlit: #ff00001a;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: inherit; }
+html { background: var(--page); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0 auto; max-width: 70rem; padding: 1.25rem 1rem 3rem;
+  background: var(--page); color: var(--ink);
+  font: 1.0625rem/1.45 "Avenir Next", "Segoe UI Variable Text", "Segoe UI", Roboto, system-ui, sans-serif;
+}
+header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+h1 { font-size: 1.75rem; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; margin: 0; }
+h2 { font-size: 1.3125rem; line-height: 1.2; font-weight: 650; letter-spacing: -.01em; margin: 0 0 .75rem; }
+p { margin: 0 0 .75rem; max-width: 62ch; }
+.soft { color: var(--soft); }
+.small { font-size: .9375rem; }
+
+.layout { display: grid; gap: 2rem; }
+@media (min-width: 58rem) {
+  .layout { grid-template-columns: 20rem minmax(0, 1fr); gap: 3rem; align-items: start; }
+  .site { position: sticky; top: 1.25rem; }
+}
+
+.site { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 1.125rem; }
+.field { margin-bottom: .875rem; }
+.field label { display: block; font-weight: 600; margin-bottom: .25rem; }
+input, select, button { font: inherit; color: inherit; min-height: 2.75rem; border-radius: 4px; }
+input[type="text"], select {
+  width: 100%; padding: .4rem .625rem; background: var(--page); color: var(--ink); border: 1px solid var(--soft);
+}
+option { background: var(--page); color: var(--ink); }
+::placeholder { color: var(--soft); opacity: .75; }
+button { border: 1px solid var(--soft); background: transparent; padding: .4rem .875rem; font-weight: 600; cursor: pointer; }
+button.main { width: 100%; background: var(--act); border-color: var(--act); color: var(--on-act); margin-bottom: .75rem; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.row { display: flex; gap: .5rem; }
+.row > :first-child { flex: 1; min-width: 0; }
+.warn { border-left: 4px solid var(--act); padding-left: .75rem; }
+[hidden] { display: none !important; }
+
+.steps { list-style: none; margin: 0; padding: 0; }
+.step { display: grid; gap: .5rem 1.5rem; padding: 0 0 1.375rem; }
+@media (min-width: 40rem) { .step { grid-template-columns: minmax(0, 23rem) minmax(0, 1fr); align-items: center; } }
+.lcd { background: var(--lcd); border-radius: 5px; padding: .75rem .875rem; max-width: 26rem; }
+.lcd svg { display: block; width: 100%; height: auto; }
+.lcd .on { fill: var(--lit); }
+.lcd .off { fill: var(--unlit); }
+.step p { margin: 0; }
+
+.check { margin-top: 1.25rem; padding-top: 1.75rem; border-top: 1px solid var(--line); }
+.pair { display: grid; gap: 1rem 1.5rem; margin: 1rem 0; }
+@media (min-width: 40rem) { .pair { grid-template-columns: minmax(0, 23rem) 11rem; align-items: center; } }
+.pair .lcd + .lcd { margin-top: .75rem; }
+.scope { width: 11rem; max-width: 100%; display: block; }
+.scope circle, .scope line { stroke: var(--ink); fill: none; stroke-width: 1.2; }
+.scope text { fill: var(--ink); font-size: 9px; text-anchor: middle; }
+.scope .star { fill: var(--ink); stroke: none; }
+table { border-collapse: collapse; width: 100%; max-width: 36rem; }
+th, td { text-align: left; padding: .5rem .75rem .5rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+td:last-child { font-variant-numeric: tabular-nums; }
+footer { margin-top: 2rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>SynScan setup</h1>
+  <button type="button" id="mode">Night red</button>
+</header>
+
+<div class="layout">
+  <section class="site" aria-labelledby="siteHead">
+    <h2 id="siteHead">Observing site</h2>
+    <button type="button" class="main" id="locate">Use this device’s location</button>
+    <p class="small" id="status" role="status">Or type coordinates below.</p>
+
+    <div class="field" id="savedField" hidden>
+      <label for="saved">Saved sites</label>
+      <div class="row">
+        <select id="saved"></select>
+        <button type="button" id="forget">Delete</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="coords">Latitude, longitude</label>
+      <input type="text" id="coords" autocomplete="off" spellcheck="false" placeholder="51.4779, -0.0015" aria-describedby="coordsHelp">
+      <p class="small soft" id="coordsHelp" style="margin:.25rem 0 0">Decimal, or like 51 28 N, 0 0 W</p>
+    </div>
+    <div class="field">
+      <label for="elev">Elevation in metres</label>
+      <input type="text" id="elev" inputmode="text" autocomplete="off" placeholder="Leave blank if unknown">
+    </div>
+    <div class="field">
+      <label for="zone">Time zone</label>
+      <select id="zone"></select>
+    </div>
+    <p class="small warn" id="zoneWarn" hidden></p>
+    <div class="field" style="margin-bottom:0">
+      <label for="siteName">Save this site as</label>
+      <div class="row">
+        <input type="text" id="siteName" autocomplete="off" maxlength="40" placeholder="Back garden">
+        <button type="button" id="save">Save</button>
+      </div>
+      <p class="small" id="saveMsg" role="status" style="margin:.25rem 0 0"></p>
+    </div>
+  </section>
+
+  <main>
+    <h2>Enter these on the controller</h2>
+    <p>Press ENTER to get past the firmware version and the Sun warning. The prompts then come in this order. Press ENTER after each one.</p>
+    <ol class="steps" id="steps"></ol>
+
+    <section class="check" aria-labelledby="checkHead">
+      <h2 id="checkHead">Check what you typed</h2>
+      <p id="checkIntro">On an equatorial mount, the controller next shows where Polaris is. If its hour angle is within a few minutes of this one, your longitude, date, time, time zone and daylight saving are right. It can’t catch a wrong latitude.</p>
+      <div id="checkBody" hidden>
+        <div class="pair">
+          <div>
+            <div class="lcd" id="lcdScope"></div>
+            <div class="lcd" id="lcdHA"></div>
+          </div>
+          <svg class="scope" id="scope" viewBox="0 0 120 120" role="img" aria-label="Polaris on the polar scope circle"></svg>
+        </div>
+        <p class="small">The circle shows the upside-down view through a normal polar scope, with 12 at the top.</p>
+        <h2 style="margin-top:1.5rem">If the hour angle doesn’t match</h2>
+        <p>Look for the controller’s number here.</p>
+        <table>
+          <thead><tr><th scope="col">Likely mistake</th><th scope="col">Hour angle shown</th></tr></thead>
+          <tbody id="mistakes"></tbody>
+        </table>
+      </div>
+    </section>
+    <footer class="small soft"><p id="offline"></p></footer>
+  </main>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const pad = (n, w = 2) => String(n).padStart(w, "0");
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("synscan." + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("synscan." + k, JSON.stringify(v)); return true; } catch { return false; } }
+};
+
+/* ---------- dot-matrix display ---------- */
+const FONT = {" ":"0000000000","'":"0004030000","+":"08083E0808","-":"0808080808",".":"0060600000","/":"2010080402",
+"0":"3E5149453E","1":"00427F4000","2":"4261514946","3":"2141454B31","4":"1814127F10","5":"2745454539","6":"3C4A494930","7":"0171090503","8":"3649494936","9":"064949291E",
+":":"0036360000","?":"0201510906","°":"0006090906",
+"A":"7E1111117E","D":"7F4141221C","E":"7F49494941","H":"7F0808087F","L":"7F40404040","N":"7F0408107F","O":"3E4141413E","P":"7F09090906","S":"4649494931","T":"01017F0101","W":"7F2018207F","Y":"0708700807","Z":"6151494543",
+"a":"2054545478","c":"3844444420","d":"384444487F","e":"3854545418","g":"0C5252523E","h":"7F08040478","i":"00447D4000","l":"00417F4000","m":"7C04180478","n":"7C08040478","o":"3844444438","p":"7C14141408","r":"7C08040408","s":"4854545420","t":"043F444020","u":"3C4040207C","v":"1C2040201C","y":"0C5050503C"};
+function dots(text, cells, scale, y0) {
+  let on = "", off = "";
+  const s = (0.84 * scale).toFixed(2);
+  for (let c = 0; c < cells; c++) {
+    const g = FONT[text[c] || " "] || FONT["?"];
+    for (let col = 0; col < 5; col++) {
+      const bits = parseInt(g.substr(col * 2, 2), 16);
+      for (let r = 0; r < 7; r++) {
+        const p = `M${((c * 6 + col) * scale).toFixed(2)} ${(y0 + r * scale).toFixed(2)}h${s}v${s}h-${s}z`;
+        if (bits >> r & 1) on += p; else off += p;
+      }
+    }
+  }
+  return [on, off];
+}
+function drawLCD(el, prompt, value) {
+  const key = prompt + "|" + value;
+  if (el.dataset.key === key) return;
+  el.dataset.key = key;
+  const a = dots(prompt, 18, 1, 0), b = dots(value, 10, 1.8, 11);
+  el.innerHTML = `<svg viewBox="0 0 107 23.6" role="img"><path class="off" d="${a[1]}${b[1]}"/><path class="on" d="${a[0]}${b[0]}"/></svg>`;
+  el.firstChild.setAttribute("aria-label", prompt + " " + value);
+}
+
+/* ---------- time zones ---------- */
+const fmtCache = {};
+function offsetMin(zone, ms) {
+  if (!zone) return -new Date(ms).getTimezoneOffset();
+  const f = fmtCache[zone] || (fmtCache[zone] = new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23",
+    year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }));
+  const p = {};
+  for (const x of f.formatToParts(new Date(ms))) p[x.type] = +x.value;
+  return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(ms / 1000) * 1000) / 60000);
+}
+function zoneInfo(zone, ms) {
+  const y = new Date(ms).getUTCFullYear(), now = offsetMin(zone, ms);
+  const std = Math.min(now, offsetMin(zone, Date.UTC(y, 0, 1)), offsetMin(zone, Date.UTC(y, 6, 1)));
+  return { now, std, dst: now > std };
+}
+const fmtOffset = m => (m < 0 ? "-" : "+") + pad(Math.floor(Math.abs(m) / 60)) + ":" + pad(Math.abs(m) % 60);
+
+/* ---------- coordinates ---------- */
+function parsePart(s) {
+  const hemi = (s.match(/[NSEW]/) || [])[0] || "";
+  if (s.replace(/[NSEW\d.\s°º'"+-]/g, "")) return null;
+  const n = (s.match(/\d+(\.\d+)?|\.\d+/g) || []).map(Number);
+  if (!n.length || n.length > 3 || n[1] >= 60 || n[2] >= 60) return null;
+  const v = n[0] + (n[1] || 0) / 60 + (n[2] || 0) / 3600;
+  return { v: (hemi === "S" || hemi === "W" || /^\s*[NSEW]?\s*-/.test(s)) ? -v : v, hemi };
+}
+function parseCoords(text) {
+  const s = text.toUpperCase().replace(/[−–]/g, "-").replace(/[′’‘`]/g, "'").replace(/[″”“]/g, '"').trim();
+  let parts = s.split(/[,;]/).map(x => x.trim()).filter(Boolean);
+  if (parts.length === 1) {
+    const h = s.match(/^([^NSEW]+[NSEW])\s*([^NSEW]+[NSEW])$/) || s.match(/^([NSEW][^NSEW]+)([NSEW][^NSEW]+)$/) || s.match(/^(\S+)\s+(\S+)$/);
+    if (h) parts = [h[1], h[2]];
+  }
+  if (parts.length !== 2) return null;
+  let a = parsePart(parts[0]), b = parsePart(parts[1]);
+  if (!a || !b) return null;
+  if (/[EW]/.test(a.hemi || "-")) [a, b] = [b, a];
+  if (/[EW]/.test(a.hemi || "-") || /[NS]/.test(b.hemi || "-")) return null;
+  if (Math.abs(a.v) > 90 || Math.abs(b.v) > 180) return null;
+  return { lat: a.v, lon: b.v };
+}
+function degMin(v, width, pos, neg) {
+  const m = Math.round(Math.abs(v) * 60);
+  return `${pad(Math.floor(m / 60), width)}° ${pad(m % 60)}' ${v < 0 ? neg : pos}`;
+}
+
+/* ---------- Polaris hour angle ---------- */
+const RAD = Math.PI / 180, AS = RAD / 3600;
+function hourAngle(ms, lon) {
+  const d = ms / 86400000 + 2440587.5 - 2451545, T = d / 36525;
+  const eps = (23.4392911 - 0.0130042 * T) * RAD;
+  const L = (280.4665 + 36000.7698 * T) * RAD, M = (357.5291 + 35999.0503 * T) * RAD;
+  const sun = L + (1.9146 * Math.sin(M) + 0.02 * Math.sin(2 * M)) * RAD;
+  const moon = (218.3165 + 481267.8813 * T) * RAD, om = (125.0445 - 1934.1363 * T) * RAD;
+  // Polaris, J2000, with proper motion
+  const dec0 = 89.26410897 * RAD, yr = d / 365.25;
+  const ra = 37.95456067 * RAD + yr * 0.04448 * AS / Math.cos(dec0), dec = dec0 - yr * 0.01185 * AS;
+  let v = [Math.cos(dec) * Math.cos(ra), Math.cos(dec) * Math.sin(ra), Math.sin(dec)];
+  // annual aberration
+  const k = 20.4955 * AS;
+  v = [v[0] + k * Math.sin(sun), v[1] - k * Math.cos(sun) * Math.cos(eps), v[2] - k * Math.cos(sun) * Math.sin(eps)];
+  const rz = (p, a) => [p[0] * Math.cos(a) + p[1] * Math.sin(a), -p[0] * Math.sin(a) + p[1] * Math.cos(a), p[2]];
+  const ry = (p, a) => [p[0] * Math.cos(a) - p[2] * Math.sin(a), p[1], p[0] * Math.sin(a) + p[2] * Math.cos(a)];
+  const rx = (p, a) => [p[0], p[1] * Math.cos(a) + p[2] * Math.sin(a), -p[1] * Math.sin(a) + p[2] * Math.cos(a)];
+  // precession, then nutation
+  const zeta = (2306.2181 * T + 0.30188 * T * T) * AS, z = (2306.2181 * T + 1.09468 * T * T) * AS, th = (2004.3109 * T - 0.42665 * T * T) * AS;
+  v = rz(ry(rz(v, -zeta), th), -z);
+  const dpsi = (-17.2 * Math.sin(om) - 1.32 * Math.sin(2 * L) - 0.23 * Math.sin(2 * moon) + 0.21 * Math.sin(2 * om)) * AS;
+  const deps = (9.2 * Math.cos(om) + 0.57 * Math.cos(2 * L) + 0.1 * Math.cos(2 * moon) - 0.09 * Math.cos(2 * om)) * AS;
+  v = rx(rz(rx(v, eps), -dpsi), -(eps + deps));
+  const gast = 280.46061837 + 360.98564736629 * d + dpsi * Math.cos(eps) / RAD;
+  const h = (gast + lon - Math.atan2(v[1], v[0]) / RAD) / 15;
+  return ((h % 24) + 24) % 24;
+}
+const hhmm = (h, wrap) => { const m = Math.round(h * 60) % (wrap * 60); return pad(Math.floor(m / 60)) + ":" + pad(m % 60); };
+
+/* ---------- state ---------- */
+let site = { lat: null, lon: null, elev: null };
+const STEPS = [
+  { id: "lon", prompt: "Set Longitude:" }, { id: "lat", prompt: "Set Latitude:" },
+  { id: "tz", prompt: "Set Time Zone" }, { id: "elev", prompt: "Set Elevation:" },
+  { id: "date", prompt: "Date: mm/dd/yyyy" }, { id: "time", prompt: "Local time:" },
+  { id: "dst", prompt: "Daylight Saving?" }
+];
+for (const s of STEPS) {
+  const li = document.createElement("li");
+  li.className = "step"; li.id = "step-" + s.id;
+  li.innerHTML = `<div class="lcd"></div><p></p>`;
+  s.li = li; s.lcd = li.querySelector(".lcd"); s.hint = li.querySelector("p");
+  $("steps").append(li);
+}
+
+function render() {
+  const now = Date.now(), zone = $("zone").value;
+  const z = zoneInfo(zone, now), local = new Date(now + z.now * 60000);
+  const has = site.lat !== null;
+  const val = {
+    lon: has ? degMin(site.lon, 3, "E", "W") : "---° --'",
+    lat: has ? degMin(site.lat, 2, "N", "S") : "--° --'",
+    tz: fmtOffset(z.std),
+    date: `${pad(local.getUTCMonth() + 1)}/${pad(local.getUTCDate())}/${local.getUTCFullYear()}`,
+    time: `${pad(local.getUTCHours())}:${pad(local.getUTCMinutes())}:${pad(local.getUTCSeconds())}`,
+    dst: z.dst ? "YES" : "NO",
+    elev: site.elev === null ? "----" : (site.elev < 0 ? "-" : "+") + Math.abs(site.elev) + " m"
+  };
+  const hint = {
+    lon: has ? "Change E or W with the scroll keys." : "Set your observing site first.",
+    lat: has ? "Change N or S with the scroll keys." : "Set your observing site first.",
+    tz: z.dst ? "Standard time only. The extra summer hour is handled by the daylight saving step." : "Change + or - with the scroll keys.",
+    date: "Month first. This is " + local.toLocaleDateString(undefined, { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" }) + ".",
+    time: "Key in a time a little ahead of this one, then press ENTER when the page reaches it.",
+    dst: z.dst ? "Clocks are on summer time here." : "Clocks are on standard time here.",
+    elev: site.elev === null ? "Type your elevation in the site details. An estimate is fine, as it only affects refraction." : "An estimate is fine, as it only affects refraction."
+  };
+  for (const s of STEPS) {
+    drawLCD(s.lcd, s.prompt, val[s.id]);
+    if (s.last !== hint[s.id]) { s.hint.innerHTML = s.last = hint[s.id]; }
+  }
+  const gap = has ? Math.abs(((site.lon / 15 - z.std / 60 + 36) % 24) - 12) : 0;
+  $("zoneWarn").hidden = !(gap > 3);
+  if (gap > 3) $("zoneWarn").textContent = "This time zone looks wrong for that longitude. Check both before you enter them.";
+  renderCheck(now, z, local, has);
+}
+
+function renderCheck(now, z, local, has) {
+  const ok = has && site.lat >= 0;
+  $("checkBody").hidden = !ok;
+  if (has && site.lat < 0) { $("checkIntro").textContent = "This check uses Polaris, so it’s only shown for sites north of the equator."; return; }
+  if (!ok) return;
+  const ha = hourAngle(now, site.lon), clock = (6 - ha / 2 + 12) % 12;
+  drawLCD($("lcdScope"), "Polaris in P.Scope", hhmm(clock, 12).replace(/^00/, "12"));
+  drawLCD($("lcdHA"), "Hour Angle", hhmm(ha, 24));
+  const rows = [[z.dst ? "Daylight saving set to No" : "Daylight saving set to Yes", hourAngle(now + (z.dst ? 1 : -1) * 3600000, site.lon)],
+    ["East and west swapped", hourAngle(now, -site.lon)]];
+  const day = local.getUTCDate(), mon = local.getUTCMonth() + 1;
+  if (day <= 12 && day !== mon) rows.push(["Day and month swapped", hourAngle(now + Date.UTC(local.getUTCFullYear(), day - 1, mon) - Date.UTC(local.getUTCFullYear(), mon - 1, day), site.lon)]);
+  if (local.getUTCHours() >= 13) rows.push([`Time entered as ${local.getUTCHours() - 12} instead of ${local.getUTCHours()} hours`, hourAngle(now - 43200000, site.lon)]);
+  const html = rows.map(([t, h]) => {
+    const diff = Math.abs(((h - ha + 36) % 24) - 12) * 60;
+    return `<tr><td>${t}</td><td>${hhmm(h, 24)}${diff < 8 ? ", too close to tell apart" : ""}</td></tr>`;
+  }).join("");
+  if ($("mistakes").dataset.k !== html) { $("mistakes").innerHTML = html; $("mistakes").dataset.k = html; }
+  const a = clock * 30 * RAD, sx = (60 + 42 * Math.sin(a)).toFixed(1), sy = (60 - 42 * Math.cos(a)).toFixed(1);
+  if ($("scope").dataset.k === sx + sy) return;
+  $("scope").dataset.k = sx + sy;
+  let g = `<circle cx="60" cy="60" r="42"/><line x1="55" y1="60" x2="65" y2="60"/><line x1="60" y1="55" x2="60" y2="65"/>`;
+  for (let i = 0; i < 12; i++) {
+    const t = i * 30 * RAD, sn = Math.sin(t), cs = Math.cos(t);
+    g += `<line x1="${60 + 39 * sn}" y1="${60 - 39 * cs}" x2="${60 + 45 * sn}" y2="${60 - 45 * cs}"/>`;
+    if (i % 3 === 0) g += `<text x="${60 + 53 * sn}" y="${63.2 - 53 * cs}">${i || 12}</text>`;
+  }
+  $("scope").innerHTML = g + `<circle class="star" cx="${sx}" cy="${sy}" r="4.5"/>`;
+}
+
+/* ---------- site controls ---------- */
+const say = t => { $("status").textContent = t; };
+function setSite(lat, lon, elev) {
+  site = { lat, lon, elev: elev === null || elev === undefined ? null : Math.round(elev) };
+  $("coords").value = lat.toFixed(5) + ", " + lon.toFixed(5);
+  $("elev").value = site.elev === null ? "" : site.elev;
+  render();
+}
+function locate() {
+  if (!navigator.geolocation) { say("This browser can’t share its location. Type the coordinates below."); return; }
+  $("locate").disabled = true; say("Finding your location. A first GPS fix can take a minute outdoors.");
+  navigator.geolocation.getCurrentPosition(p => {
+    $("locate").disabled = false;
+    const c = p.coords, noAlt = c.altitude === null || c.altitude === undefined;
+    setSite(c.latitude, c.longitude, noAlt ? null : c.altitude);
+    $("saved").value = "";
+    const acc = c.accuracy < 1000 ? Math.round(c.accuracy) + " m" : Math.round(c.accuracy / 1000) + " km";
+    say(`Found to within ${acc}. ` + (c.accuracy > 3000 ? "That’s too rough, so check it against a map." : "That’s accurate enough.") +
+      (noAlt ? " This device didn’t give an elevation, so type one below." : ""));
+  }, e => {
+    $("locate").disabled = false;
+    const hosted = location.protocol === "https:" || location.hostname === "localhost";
+    say(e.code === 1 ? (hosted ? "Location is blocked. Allow it in the browser’s site settings, or type coordinates below."
+        : "Location is blocked, which is common when the page isn’t on an https address. Type coordinates below, or open a hosted copy.")
+      : e.code === 3 ? "No fix after 60 seconds. Try again with a clear view of the sky, or type coordinates below."
+      : "This device couldn’t work out its location. Type coordinates below.");
+  }, { enableHighAccuracy: true, timeout: 60000, maximumAge: 0 });
+}
+$("locate").addEventListener("click", locate);
+$("coords").addEventListener("input", () => {
+  const t = $("coords").value, c = parseCoords(t);
+  site.lat = c ? c.lat : null; site.lon = c ? c.lon : null;
+  $("coords").setAttribute("aria-invalid", String(!c && !!t.trim()));
+  say(c ? "Using the coordinates you typed." : t.trim() ? "Enter latitude first, then longitude, with a comma between." : "Or type coordinates below.");
+  $("saved").value = ""; render();
+});
+$("elev").addEventListener("input", () => {
+  const t = $("elev").value.trim().replace("−", "-");
+  site.elev = /^[+-]?\d+(\.\d+)?$/.test(t) && Math.abs(+t) < 10000 ? Math.round(+t) : null;
+  render();
+});
+$("zone").addEventListener("change", () => { render(); });
+
+/* ---------- saved sites ---------- */
+let sites = store.get("sites", []);
+function listSites(pick = "") {
+  $("savedField").hidden = !sites.length;
+  $("saved").replaceChildren(new Option("Choose a site", ""), ...sites.map(s => new Option(s.name, s.name)));
+  $("saved").value = pick; $("forget").disabled = !$("saved").value;
+}
+$("saved").addEventListener("change", () => {
+  const s = sites.find(x => x.name === $("saved").value);
+  $("forget").disabled = !s;
+  if (!s) return;
+  if ([...$("zone").options].some(o => o.value === s.zone) && s.zone !== $("zone").value) { $("zone").value = s.zone; }
+  setSite(s.lat, s.lon, s.elev); say(`Using ${s.name}.`);
+});
+$("save").addEventListener("click", () => {
+  const name = $("siteName").value.trim();
+  if (site.lat === null) { $("saveMsg").textContent = "Set the coordinates before saving."; return; }
+  if (!name) { $("saveMsg").textContent = "Type a name for the site."; $("siteName").focus(); return; }
+  sites = sites.filter(s => s.name !== name).concat({ name, ...site, zone: $("zone").value }).sort((a, b) => a.name.localeCompare(b.name));
+  const kept = store.set("sites", sites);
+  listSites(name); $("siteName").value = "";
+  $("saveMsg").textContent = kept ? `Saved ${name} on this device.` : "This browser won’t keep saved sites after you close the page.";
+});
+$("forget").addEventListener("click", () => {
+  const name = $("saved").value;
+  sites = sites.filter(s => s.name !== name); store.set("sites", sites); listSites();
+  $("saveMsg").textContent = `Deleted ${name}.`;
+});
+
+/* ---------- colours ---------- */
+let mode = store.get("mode", matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "day");
+function paint() {
+  document.documentElement.dataset.mode = mode;
+  $("mode").textContent = mode === "night" ? "Day colours" : "Night red";
+  document.querySelector('meta[name="theme-color"]').content = mode === "night" ? "#000000" : "#dde4ea";
+}
+$("mode").addEventListener("click", () => { mode = mode === "night" ? "day" : "night"; store.set("mode", mode); paint(); });
+
+/* ---------- start ---------- */
+const here = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+$("zone").append(new Option("This device" + (here ? " (" + here.replace(/_/g, " ") + ")" : ""), ""));
+if (Intl.supportedValuesOf) for (const z of Intl.supportedValuesOf("timeZone")) $("zone").append(new Option(z.replace(/_/g, " "), z));
+paint(); listSites();
+// Redraw just after each second changes.
+(function tick() { render(); setTimeout(tick, 1005 - Date.now() % 1000); })();
+if (navigator.permissions && navigator.permissions.query)
+  navigator.permissions.query({ name: "geolocation" }).then(p => { if (p.state === "granted" && site.lat === null) locate(); }).catch(() => {});
+
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready)
+    .then(() => { $("offline").textContent = "Saved on this device. It will open without a connection."; })
+    .catch(() => { $("offline").textContent = "Not saved for offline use. Check that sw.js is in the same folder as this page."; });
+} else {
+  $("offline").textContent = "Your site details stay on this device.";
+}
+</script>
+</body>
+</html>
