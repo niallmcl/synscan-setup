@@ -4,7 +4,7 @@ A static web page that uses your phone or laptop to provide the information need
 
 To fill in your location automatically, the page needs your browser's permission to access it. Note - You can also enter your coordinates manually.
 
-All information entered into the page is handled and stored locally in your browser. The page does not send anything to, or communicate with, any external server.
+All information entered into the page is handled and stored locally in your browser. The page does not send your location or any other information you enter to any server.
 
 <img src="screenshot.jpg" alt="SynScan setup page in night red mode, showing the values to enter on the hand controller" width="300">
 
