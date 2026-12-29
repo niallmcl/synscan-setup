@@ -12,8 +12,9 @@ All information entered into the page is handled and stored locally in your brow
 
 1. **Open the page:** https://niallmcl.github.io/synscan-setup/
 2. Tap **Use this device's location**, or type in your coordinates manually.
-3. Check the elevation, and type it in if your device doesn't provide it.
-4. Enter each value on the hand controller in the order shown.
+3. Provide the webpage with permission to access your device's location, if requested.
+4. Check the elevation**, or type it in if your device doesn't provide it.
+5. Enter each value on the hand controller in the order shown.
 
 You can save regular observing sites, and switch to a red display for use in the dark.
 
@@ -25,7 +26,7 @@ Open the page once while online. When the bottom of the page says it is saved on
 
 - Prompts and their order may differ with other firmware versions.
 - The time comes from your device's clock. Please make sure it is correct.
-- Elevation from a device can be off by tens of metres. The controller only uses it to correct for atmospheric refraction.
+- **Elevation from a device can be off by tens of metres. The controller only uses it to correct for atmospheric refraction, so an exact value may not be necessary.
 - The Polaris check only applies to equatorial mounts in the northern hemisphere, and it cannot detect a wrong latitude.
 
 ## Disclaimer
