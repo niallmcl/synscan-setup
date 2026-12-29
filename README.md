@@ -1,2 +1,36 @@
 # synscan-setup
-A static webpage that provides all the information needed during the initialization process of a Sky-Watcher SynScan V5 Hand Controller
+
+A static web page that provides the information needed during the initialization process of a Sky-Watcher SynScan V5 Hand Controller.
+
+To fill in your location automatically, the page needs your browser's permission to access it. You can also type your coordinates in manually.
+
+All information entered into the page is handled and stored locally in your browser. The page does not send it to any external server.
+
+## How to use
+
+1. **Open the page:** https://niallmcl.github.io/synscan-setup/
+2. Tap **Use this device's location**, or type in your coordinates manually.
+3. Check the elevation, and type it in if your device doesn't provide it.
+4. Enter each value on the hand controller in the order shown.
+
+You can save regular observing sites, and switch to a red display for use in the dark.
+
+## Offline use
+
+Open the page once while online. When the bottom of the page says it is saved on your device, it will open without a connection.
+
+## Limitations
+
+- Prompts and their order may differ with other firmware versions.
+- The time comes from your device's clock. Please make sure it is correct.
+- Elevation from a device can be off by tens of metres. The controller only uses it to correct for atmospheric refraction.
+- The Polaris check only applies to equatorial mounts in the northern hemisphere, and it cannot detect a wrong latitude.
+
+## Disclaimer
+
+This is an unofficial personal project and is not affiliated with or endorsed by Sky-Watcher.
+
+## Note
+
+- This project was vibe-coded with Claude.
+- The initialization steps were tested on a Sky-Watcher SynScan V5 Hand Controller (firmware version 06.00.07) with a Sky-Watcher AZ-GTi mount.
