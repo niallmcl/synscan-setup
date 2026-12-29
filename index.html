@@ -13,7 +13,7 @@
 :root {
   --page: #dde4ea; --panel: #f3f6f8; --ink: #15222e; --soft: #465765;
   --line: #aebbc6; --act: #8f170e; --on-act: #ffffff;
-  --lcd: #200303; --lit: #ff5140; --unlit: #ff51401f;
+  --lcd: #200303; --lit: #ff5140; --unlit: #ff514014;
   color-scheme: light;
   box-sizing: border-box;
   padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
@@ -22,10 +22,10 @@
 :root[data-mode="night"] {
   --page: #000000; --panel: #000000; --ink: #ff0000; --soft: #f00000;
   --line: #7a0000; --act: #ff0000; --on-act: #000000;
-  --lcd: #1a0000; --lit: #ff0000; --unlit: #ff00001a;
+  --lcd: #1a0000; --lit: #ff0000; --unlit: #ff000012;
   color-scheme: dark;
 }
-*, *::before, *::after { box-sizing: inherit; }
+*, *::before, *::after { box-sizing: border-box; }
 html { background: var(--page); -webkit-text-size-adjust: 100%; }
 body {
   margin: 0 auto; max-width: 70rem; padding: 1.25rem 1rem 3rem;
@@ -55,28 +55,43 @@ input[type="text"], select {
 option { background: var(--page); color: var(--ink); }
 ::placeholder { color: var(--soft); opacity: .75; }
 button { border: 1px solid var(--soft); background: transparent; padding: .4rem .875rem; font-weight: 600; cursor: pointer; }
-button.main { width: 100%; background: var(--act); border-color: var(--act); color: var(--on-act); margin-bottom: .75rem; }
+button.main { background: var(--act); border-color: var(--act); color: var(--on-act); }
 button:disabled { opacity: .55; cursor: default; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .row { display: flex; gap: .5rem; }
-.row > :first-child { flex: 1; min-width: 0; }
+.row > * { min-width: 0; }
+.row > :first-child, .quick > * { flex: 1; }
+.quick { margin-bottom: .5rem; line-height: 1.2; }
+#status { margin-bottom: .25rem; line-height: 1.3; }
+summary { font-weight: 600; font-size: .9375rem; cursor: pointer; padding: .25rem 0; }
+details[open] > summary { margin-bottom: .5rem; }
+@media (max-width: 57.99rem) {
+  body { padding-top: .75rem; }
+  header { margin-bottom: .5rem; }
+  button, select { font-size: .9375rem; }
+  h1 { font-size: 1.375rem; }
+  .site { padding: .5rem .625rem .25rem; }
+  .site h2 { display: none; }
+  .layout { gap: .875rem; }
+  main > h2 { font-size: 1.125rem; margin-bottom: .25rem; }
+}
 .warn { border-left: 4px solid var(--act); padding-left: .75rem; }
 [hidden] { display: none !important; }
 
 .steps { list-style: none; margin: 0; padding: 0; }
-.step { display: grid; gap: .5rem 1.5rem; padding: 0 0 1.375rem; }
-@media (min-width: 40rem) { .step { grid-template-columns: minmax(0, 23rem) minmax(0, 1fr); align-items: center; } }
-.lcd { background: var(--lcd); border-radius: 5px; padding: .75rem .875rem; max-width: 26rem; }
+.step { display: grid; grid-template-columns: 10.25rem minmax(0, 1fr); gap: .75rem; align-items: center; padding: 0 0 .3125rem; font-size: .8125rem; line-height: 1.25; }
+.intro { font-size: .875rem; line-height: 1.3; margin-bottom: .5rem; }
+.lcd { background: var(--lcd); border-radius: 4px; padding: .25rem .375rem; width: 10.25rem; max-width: 100%; }
 .lcd svg { display: block; width: 100%; height: auto; }
 .lcd .on { fill: var(--lit); }
 .lcd .off { fill: var(--unlit); }
 .step p { margin: 0; }
 
 .check { margin-top: 1.25rem; padding-top: 1.75rem; border-top: 1px solid var(--line); }
-.pair { display: grid; gap: 1rem 1.5rem; margin: 1rem 0; }
-@media (min-width: 40rem) { .pair { grid-template-columns: minmax(0, 23rem) 11rem; align-items: center; } }
-.pair .lcd + .lcd { margin-top: .75rem; }
-.scope { width: 11rem; max-width: 100%; display: block; }
+.pair { display: grid; grid-template-columns: 10.25rem minmax(0, 8.5rem); gap: 1rem; align-items: center; margin: 1rem 0; }
+
+.pair .lcd + .lcd { margin-top: .375rem; }
+.scope { width: 8.5rem; max-width: 100%; display: block; }
 .scope circle, .scope line { stroke: var(--ink); fill: none; stroke-width: 1.2; }
 .scope text { fill: var(--ink); font-size: 9px; text-anchor: middle; }
 .scope .star { fill: var(--ink); stroke: none; }
@@ -95,16 +110,14 @@ footer { margin-top: 2rem; }
 <div class="layout">
   <section class="site" aria-labelledby="siteHead">
     <h2 id="siteHead">Observing site</h2>
-    <button type="button" class="main" id="locate">Use this device’s location</button>
-    <p class="small" id="status" role="status">Or type coordinates below.</p>
-
-    <div class="field" id="savedField" hidden>
-      <label for="saved">Saved sites</label>
-      <div class="row">
-        <select id="saved"></select>
-        <button type="button" id="forget">Delete</button>
-      </div>
+    <div class="row quick">
+      <button type="button" class="main" id="locate">Use this device’s location</button>
+      <select id="saved" aria-label="Saved sites" hidden></select>
     </div>
+    <p class="small" id="status" role="status">Or type coordinates in Site details.</p>
+    <p class="small warn" id="zoneWarn" hidden></p>
+    <details id="more">
+    <summary>Site details</summary>
 
     <div class="field">
       <label for="coords">Latitude, longitude</label>
@@ -119,7 +132,6 @@ footer { margin-top: 2rem; }
       <label for="zone">Time zone</label>
       <select id="zone"></select>
     </div>
-    <p class="small warn" id="zoneWarn" hidden></p>
     <div class="field" style="margin-bottom:0">
       <label for="siteName">Save this site as</label>
       <div class="row">
@@ -127,12 +139,14 @@ footer { margin-top: 2rem; }
         <button type="button" id="save">Save</button>
       </div>
       <p class="small" id="saveMsg" role="status" style="margin:.25rem 0 0"></p>
+      <button type="button" id="forget" style="margin-top:.5rem" hidden>Delete this saved site</button>
     </div>
+    </details>
   </section>
 
   <main>
     <h2>Enter these on the controller</h2>
-    <p>Press ENTER to get past the firmware version and the Sun warning. The prompts then come in this order. Press ENTER after each one.</p>
+    <p class="intro">Press ENTER to pass the firmware version and Sun warning, then after each value.</p>
     <ol class="steps" id="steps"></ol>
 
     <section class="check" aria-labelledby="checkHead">
@@ -304,13 +318,13 @@ function render() {
     elev: site.elev === null ? "----" : (site.elev < 0 ? "-" : "+") + Math.abs(site.elev) + " m"
   };
   const hint = {
-    lon: has ? "Change E or W with the scroll keys." : "Set your observing site first.",
-    lat: has ? "Change N or S with the scroll keys." : "Set your observing site first.",
-    tz: z.dst ? "Standard time only. The extra summer hour is handled by the daylight saving step." : "Change + or - with the scroll keys.",
-    date: "Month first. This is " + local.toLocaleDateString(undefined, { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" }) + ".",
-    time: "Key in a time a little ahead of this one, then press ENTER when the page reaches it.",
-    dst: z.dst ? "Clocks are on summer time here." : "Clocks are on standard time here.",
-    elev: site.elev === null ? "Type your elevation in the site details. An estimate is fine, as it only affects refraction." : "An estimate is fine, as it only affects refraction."
+    lon: has ? "Scroll keys change E or W." : "Set your location first.",
+    lat: has ? "Scroll keys change N or S." : "Set your location first.",
+    tz: z.dst ? "Standard time, without the summer hour." : "Scroll keys change + or -.",
+    date: "Month first: " + local.toLocaleDateString(undefined, { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" }),
+    time: "Key in a time slightly ahead. Press ENTER when it’s reached.",
+    dst: z.dst ? "Summer time is on." : "Standard time is on.",
+    elev: site.elev === null ? "Type it in Site details. An estimate is fine." : "In metres. An estimate is fine."
   };
   for (const s of STEPS) {
     drawLCD(s.lcd, s.prompt, val[s.id]);
@@ -361,23 +375,23 @@ function setSite(lat, lon, elev) {
   render();
 }
 function locate() {
-  if (!navigator.geolocation) { say("This browser can’t share its location. Type the coordinates below."); return; }
+  if (!navigator.geolocation) { say("This browser can’t share its location. Type the coordinates in Site details."); return; }
   $("locate").disabled = true; say("Finding your location. A first GPS fix can take a minute outdoors.");
   navigator.geolocation.getCurrentPosition(p => {
     $("locate").disabled = false;
     const c = p.coords, noAlt = c.altitude === null || c.altitude === undefined;
     setSite(c.latitude, c.longitude, noAlt ? null : c.altitude);
-    $("saved").value = "";
+    $("saved").value = ""; $("forget").hidden = true;
     const acc = c.accuracy < 1000 ? Math.round(c.accuracy) + " m" : Math.round(c.accuracy / 1000) + " km";
-    say(`Found to within ${acc}. ` + (c.accuracy > 3000 ? "That’s too rough, so check it against a map." : "That’s accurate enough.") +
-      (noAlt ? " This device didn’t give an elevation, so type one below." : ""));
+    say(`Found to within ${acc}.` + (c.accuracy > 3000 ? " That’s too rough, so check it against a map." : "") +
+      (noAlt ? " No elevation given." : ""));
   }, e => {
-    $("locate").disabled = false;
+    $("locate").disabled = false; $("more").open = true;
     const hosted = location.protocol === "https:" || location.hostname === "localhost";
-    say(e.code === 1 ? (hosted ? "Location is blocked. Allow it in the browser’s site settings, or type coordinates below."
-        : "Location is blocked, which is common when the page isn’t on an https address. Type coordinates below, or open a hosted copy.")
-      : e.code === 3 ? "No fix after 60 seconds. Try again with a clear view of the sky, or type coordinates below."
-      : "This device couldn’t work out its location. Type coordinates below.");
+    say(e.code === 1 ? (hosted ? "Location is blocked. Allow it in the browser’s site settings, or type coordinates in Site details."
+        : "Location is blocked, which is common when the page isn’t on an https address. Type coordinates in Site details, or open a hosted copy.")
+      : e.code === 3 ? "No fix after 60 seconds. Try again with a clear view of the sky, or type coordinates in Site details."
+      : "This device couldn’t work out its location. Type coordinates in Site details.");
   }, { enableHighAccuracy: true, timeout: 60000, maximumAge: 0 });
 }
 $("locate").addEventListener("click", locate);
@@ -385,8 +399,8 @@ $("coords").addEventListener("input", () => {
   const t = $("coords").value, c = parseCoords(t);
   site.lat = c ? c.lat : null; site.lon = c ? c.lon : null;
   $("coords").setAttribute("aria-invalid", String(!c && !!t.trim()));
-  say(c ? "Using the coordinates you typed." : t.trim() ? "Enter latitude first, then longitude, with a comma between." : "Or type coordinates below.");
-  $("saved").value = ""; render();
+  say(c ? "Using the coordinates you typed." : t.trim() ? "Enter latitude first, then longitude, with a comma between." : "Or type coordinates in Site details.");
+  $("saved").value = ""; $("forget").hidden = true; render();
 });
 $("elev").addEventListener("input", () => {
   const t = $("elev").value.trim().replace("−", "-");
@@ -398,13 +412,13 @@ $("zone").addEventListener("change", () => { render(); });
 /* ---------- saved sites ---------- */
 let sites = store.get("sites", []);
 function listSites(pick = "") {
-  $("savedField").hidden = !sites.length;
-  $("saved").replaceChildren(new Option("Choose a site", ""), ...sites.map(s => new Option(s.name, s.name)));
-  $("saved").value = pick; $("forget").disabled = !$("saved").value;
+  $("saved").hidden = !sites.length;
+  $("saved").replaceChildren(new Option("Saved sites", ""), ...sites.map(s => new Option(s.name, s.name)));
+  $("saved").value = pick; $("forget").hidden = !$("saved").value;
 }
 $("saved").addEventListener("change", () => {
   const s = sites.find(x => x.name === $("saved").value);
-  $("forget").disabled = !s;
+  $("forget").hidden = !s;
   if (!s) return;
   if ([...$("zone").options].some(o => o.value === s.zone) && s.zone !== $("zone").value) { $("zone").value = s.zone; }
   setSite(s.lat, s.lon, s.elev); say(`Using ${s.name}.`);
@@ -437,6 +451,7 @@ $("mode").addEventListener("click", () => { mode = mode === "night" ? "day" : "n
 const here = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
 $("zone").append(new Option("This device" + (here ? " (" + here.replace(/_/g, " ") + ")" : ""), ""));
 if (Intl.supportedValuesOf) for (const z of Intl.supportedValuesOf("timeZone")) $("zone").append(new Option(z.replace(/_/g, " "), z));
+$("more").open = matchMedia("(min-width: 58rem)").matches;
 paint(); listSites();
 // Redraw just after each second changes.
 (function tick() { render(); setTimeout(tick, 1005 - Date.now() % 1000); })();

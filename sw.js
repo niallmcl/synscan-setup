@@ -1,5 +1,5 @@
 // Keeps a copy of the page on the device so it opens without a connection.
-const CACHE = "synscan-setup-2";
+const CACHE = "synscan-setup-3";
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.add(new Request("./", { cache: "reload" }))).then(() => self.skipWaiting()));
 });
